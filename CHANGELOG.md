@@ -5,11 +5,29 @@ All notable changes to the "CS2 Config Support" extension will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.8.0] - 2026-12-02
 
 ### Added
 
-- **Code folding**: Support for collapsible regions using `// #region` and `// #endregion` comment markers, including nested regions.
+- Document formatter, available through "Format Document" and format on save.
+- Formatter: tabs are converted to spaces using the editor tab size.
+- Formatter: values are aligned to column 49 and extra values or inline comments to column 77.
+- Formatter: exactly one space after each `;`, and no space before it.
+- Formatter: redundant semicolons are removed (trailing, repeated or before a comment).
+- Formatter: leading and trailing spaces inside quoted values are trimmed, keeping inner spaces.
+- Formatter: files end with exactly one final newline, using the document line ending.
+- Code folding for collapsible regions using `// #region` and `// #endregion` comment markers, including nested regions.
+
+### Changed
+
+- Split the extension into `commands`, `aliases`, `diagnostics`, `formatter` and `constants` modules.
+- Completion items are now built from a single command map, without side effects.
+- The language id is now defined as a single constant.
+- Simplified first token extraction in the diagnostics.
+
+### Fixed
+
+- Diagnostics are now cleared when a document is closed.
 
 ## [1.7.1] - 2026-11-19
 
