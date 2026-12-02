@@ -106,9 +106,39 @@ function normalizeSemicolons(text: string): string {
   return result;
 }
 
+function trimQuotedValues(text: string): string {
+  let result = "";
+  let i = 0;
+
+  while (i < text.length) {
+    // Everything after an unquoted // is a comment and is left untouched.
+    if (text.startsWith("//", i)) {
+      return result + text.slice(i);
+    }
+
+    if (text.charAt(i) === '"') {
+      const end = text.indexOf('"', i + 1);
+
+      // Unclosed quote: leave the rest of the line as it is.
+      if (end === -1) {
+        return result + text.slice(i);
+      }
+
+      result += `"${text.slice(i + 1, end).trim()}"`;
+      i = end + 1;
+      continue;
+    }
+
+    result += text.charAt(i);
+    i++;
+  }
+
+  return result;
+}
+
 function formatLine(rawLine: string, tabSize: number): string {
   const line = normalizeSemicolons(
-    rawLine.replace(/\t/g, " ".repeat(tabSize)),
+    trimQuotedValues(rawLine.replace(/\t/g, " ".repeat(tabSize))),
   ).trimEnd();
   const trimmed = line.trim();
 
