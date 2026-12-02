@@ -7,6 +7,7 @@ import {
 import { COMMANDS_MAP, COMPLETION_ITEMS } from "./commands";
 import { LANGUAGE_ID } from "./constants";
 import { validateDocument } from "./diagnostics";
+import { formatDocument } from "./formatter";
 
 export function activate(context: vscode.ExtensionContext): void {
   const completionProvider = vscode.languages.registerCompletionItemProvider(
@@ -43,11 +44,19 @@ export function activate(context: vscode.ExtensionContext): void {
     diagnosticCollection.set(document.uri, validateDocument(document));
   };
 
+  const formattingProvider =
+    vscode.languages.registerDocumentFormattingEditProvider(LANGUAGE_ID, {
+      provideDocumentFormattingEdits(document, options) {
+        return formatDocument(document, options);
+      },
+    });
+
   vscode.workspace.textDocuments.forEach(updateDiagnostics);
 
   context.subscriptions.push(
     completionProvider,
     hoverProvider,
+    formattingProvider,
     diagnosticCollection,
     vscode.workspace.onDidChangeTextDocument((event) =>
       updateDiagnostics(event.document),
