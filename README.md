@@ -5,16 +5,16 @@ Syntax highlighting, IntelliSense and formatting for Counter-Strike 2 `.cfg` fil
 [![Version](https://vsmarketplacebadges.dev/version/mario-morales-ortega.cs2-cfg-syntax.svg)](https://marketplace.visualstudio.com/items?itemName=mario-morales-ortega.cs2-cfg-syntax)
 [![Installs](https://vsmarketplacebadges.dev/installs/mario-morales-ortega.cs2-cfg-syntax.svg)](https://marketplace.visualstudio.com/items?itemName=mario-morales-ortega.cs2-cfg-syntax)
 [![Rating](https://vsmarketplacebadges.dev/rating/mario-morales-ortega.cs2-cfg-syntax.svg)](https://marketplace.visualstudio.com/items?itemName=mario-morales-ortega.cs2-cfg-syntax)
-[![License](https://img.shields.io/github/license/mariomo16/cs2-cfg-syntax)](LICENSE)
-[![Build](https://github.com/mariomo16/cs2-cfg-syntax/actions/workflows/ci.yml/badge.svg)](https://github.com/mariomo16/cs2-cfg-syntax/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/mariomo16/cs2-cfg-support)](LICENSE)
+[![Build](https://github.com/mariomo16/cs2-cfg-support/actions/workflows/ci.yml/badge.svg)](https://github.com/mariomo16/cs2-cfg-syntax/actions/workflows/ci.yml)
 
 ## Preview
 
 > Screenshots taken with Dark 2026 (built-in theme)
 
-| Without Extension                                                                                                                             | With Extension                                                                                                                                    |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ![CS2 config file without syntax highlighting](https://raw.githubusercontent.com/mariomo16/cs2-cfg-syntax/refs/heads/main/images/codeOff.png) | ![CS2 config file with syntax highlighting enabled](https://raw.githubusercontent.com/mariomo16/cs2-cfg-syntax/refs/heads/main/images/codeOn.png) |
+| Without Extension                                                                                                                              | With Extension                                                                                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![CS2 config file without syntax highlighting](https://raw.githubusercontent.com/mariomo16/cs2-cfg-support/refs/heads/main/images/codeOff.png) | ![CS2 config file with syntax highlighting enabled](https://raw.githubusercontent.com/mariomo16/cs2-cfg-support/refs/heads/main/images/codeOn.png) |
 
 ## Features
 

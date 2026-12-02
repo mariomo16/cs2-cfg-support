@@ -55,12 +55,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/mariomo16/cs2-cfg-syntax"
+    "url": "https://github.com/mariomo16/cs2-cfg-support"
   },
   "bugs": {
-    "url": "https://github.com/mariomo16/cs2-cfg-syntax/issues"
+    "url": "https://github.com/mariomo16/cs2-cfg-support/issues"
   },
-  "homepage": "https://github.com/mariomo16/cs2-cfg-syntax#readme",
+  "homepage": "https://github.com/mariomo16/cs2-cfg-support#readme",
   "license": "MIT",
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
