@@ -22,8 +22,10 @@ interface DocumentCacheEntry {
 }
 
 const commands = commandsJson.commands as CommandInfo[];
-const COMMANDS_MAP = new Map<string, vscode.MarkdownString>();
-const KNOWN_COMMANDS = new Set(commands.map((cmd) => cmd.name.toLowerCase()));
+const COMMANDS_MAP = new Map(
+  commands.map((cmd) => [cmd.name.toLowerCase(), buildCommandMarkdown(cmd)]),
+);
+const KNOWN_COMMANDS = new Set(COMMANDS_MAP.keys());
 const COMPLETION_ITEMS = buildCompletionItems();
 const ALIAS_DEFINITION_PATTERN =
   /^\s*alias\s+(?:"([a-zA-Z0-9_+-]+)"|([a-zA-Z0-9_+-]+))\s+(?:"([^"]*)"|(\S+))/i;
@@ -102,7 +104,7 @@ function buildAliasMarkdown(alias: AliasInfo): vscode.MarkdownString {
 }
 
 function buildCompletionItems(): vscode.CompletionItem[] {
-  const items = commands.map((cmd) => {
+  return commands.map((cmd) => {
     const isConCommand = cmd.defaultValue === "cmd";
     const item = new vscode.CompletionItem(
       cmd.name,
@@ -111,15 +113,10 @@ function buildCompletionItems(): vscode.CompletionItem[] {
         : vscode.CompletionItemKind.Variable,
     );
     item.detail = isConCommand ? "Command" : "Console Variable";
-
-    const md = buildCommandMarkdown(cmd);
-    COMMANDS_MAP.set(cmd.name.toLowerCase(), md);
-    item.documentation = md;
+    item.documentation = COMMANDS_MAP.get(cmd.name);
 
     return item;
   });
-
-  return items;
 }
 
 function validateDocument(document: vscode.TextDocument): vscode.Diagnostic[] {
