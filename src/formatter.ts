@@ -3,57 +3,39 @@ import * as vscode from "vscode";
 const VALUE_COLUMN = 49;
 const EXTRA_COLUMN = 77;
 
-function tokenize(text: string): TokenizedLine {
-  const tokens: string[] = [];
-  let current = "";
-  let inQuotes = false;
-  let hasSemicolon = false;
-
-  for (let i = 0; i < text.length; i++) {
-    const char = text.charAt(i);
-
-    if (!inQuotes && current === "" && text.startsWith("//", i)) {
-      tokens.push(text.slice(i));
-      return { tokens, hasSemicolon };
-    }
-
-    if (char === '"') {
-      inQuotes = !inQuotes;
-    }
-
-    if (!inQuotes && char === ";") {
-      hasSemicolon = true;
-    }
-
-    if (!inQuotes && /\s/.test(char)) {
-      if (current) {
-        tokens.push(current);
-        current = "";
-      }
-      continue;
-    }
-
-    current += char;
-  }
-
-  if (current) {
-    tokens.push(current);
-  }
-
-  return { tokens, hasSemicolon };
-}
-
 interface TokenizedLine {
   tokens: string[];
   hasSemicolon: boolean;
 }
 
-function padToColumn(text: string, column: number): string {
-  const targetLength = column - 1;
+function trimQuotedValues(text: string): string {
+  let result = "";
+  let i = 0;
 
-  return text.length >= targetLength
-    ? `${text} `
-    : text.padEnd(targetLength, " ");
+  while (i < text.length) {
+    // Everything after an unquoted // is a comment and is left untouched.
+    if (text.startsWith("//", i)) {
+      return result + text.slice(i);
+    }
+
+    if (text.charAt(i) === '"') {
+      const end = text.indexOf('"', i + 1);
+
+      // Unclosed quote: leave the rest of the line as it is.
+      if (end === -1) {
+        return result + text.slice(i);
+      }
+
+      result += `"${text.slice(i + 1, end).trim()}"`;
+      i = end + 1;
+      continue;
+    }
+
+    result += text.charAt(i);
+    i++;
+  }
+
+  return result;
 }
 
 function normalizeSemicolons(text: string): string {
@@ -106,34 +88,52 @@ function normalizeSemicolons(text: string): string {
   return result;
 }
 
-function trimQuotedValues(text: string): string {
-  let result = "";
-  let i = 0;
+function tokenize(text: string): TokenizedLine {
+  const tokens: string[] = [];
+  let current = "";
+  let inQuotes = false;
+  let hasSemicolon = false;
 
-  while (i < text.length) {
-    // Everything after an unquoted // is a comment and is left untouched.
-    if (text.startsWith("//", i)) {
-      return result + text.slice(i);
+  for (let i = 0; i < text.length; i++) {
+    const char = text.charAt(i);
+
+    if (!inQuotes && current === "" && text.startsWith("//", i)) {
+      tokens.push(text.slice(i));
+      return { tokens, hasSemicolon };
     }
 
-    if (text.charAt(i) === '"') {
-      const end = text.indexOf('"', i + 1);
+    if (char === '"') {
+      inQuotes = !inQuotes;
+    }
 
-      // Unclosed quote: leave the rest of the line as it is.
-      if (end === -1) {
-        return result + text.slice(i);
+    if (!inQuotes && char === ";") {
+      hasSemicolon = true;
+    }
+
+    if (!inQuotes && /\s/.test(char)) {
+      if (current) {
+        tokens.push(current);
+        current = "";
       }
-
-      result += `"${text.slice(i + 1, end).trim()}"`;
-      i = end + 1;
       continue;
     }
 
-    result += text.charAt(i);
-    i++;
+    current += char;
   }
 
-  return result;
+  if (current) {
+    tokens.push(current);
+  }
+
+  return { tokens, hasSemicolon };
+}
+
+function padToColumn(text: string, column: number): string {
+  const targetLength = column - 1;
+
+  return text.length >= targetLength
+    ? `${text} `
+    : text.padEnd(targetLength, " ");
 }
 
 function formatLine(rawLine: string, tabSize: number): string {
