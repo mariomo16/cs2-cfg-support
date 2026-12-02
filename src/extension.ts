@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import commandsJson from "../resources/commands.json";
+import { LANGUAGE_ID } from "./constants";
 
 interface CommandInfo {
   name: string;
@@ -95,7 +96,7 @@ function buildAliasMarkdown(alias: AliasInfo): vscode.MarkdownString {
   const md = new vscode.MarkdownString();
   md.appendMarkdown(`**${alias.name}**\n\n`);
   md.appendMarkdown(`Defined at line ${alias.line + 1}\n\n`);
-  md.appendCodeblock(alias.action, "cs2-cfg");
+  md.appendCodeblock(alias.action, LANGUAGE_ID);
 
   return md;
 }
@@ -161,7 +162,7 @@ function validateDocument(document: vscode.TextDocument): vscode.Diagnostic[] {
       `Unrecognized command or cvar: ${firstToken}`,
       vscode.DiagnosticSeverity.Error,
     );
-    diagnostic.source = "cs2-cfg";
+    diagnostic.source = LANGUAGE_ID;
     diagnostic.code = "unknown-command";
     diagnostics.push(diagnostic);
   }
@@ -171,7 +172,7 @@ function validateDocument(document: vscode.TextDocument): vscode.Diagnostic[] {
 
 export function activate(context: vscode.ExtensionContext): void {
   const completionProvider = vscode.languages.registerCompletionItemProvider(
-    "cs2-cfg",
+    LANGUAGE_ID,
     {
       provideCompletionItems(): vscode.CompletionList {
         return new vscode.CompletionList(COMPLETION_ITEMS, false);
@@ -179,7 +180,7 @@ export function activate(context: vscode.ExtensionContext): void {
     },
   );
 
-  const hoverProvider = vscode.languages.registerHoverProvider("cs2-cfg", {
+  const hoverProvider = vscode.languages.registerHoverProvider(LANGUAGE_ID, {
     provideHover(
       document: vscode.TextDocument,
       position: vscode.Position,
@@ -203,10 +204,10 @@ export function activate(context: vscode.ExtensionContext): void {
   });
 
   const diagnosticCollection =
-    vscode.languages.createDiagnosticCollection("cs2-cfg");
+    vscode.languages.createDiagnosticCollection(LANGUAGE_ID);
 
   const updateDiagnostics = (document: vscode.TextDocument) => {
-    if (document.languageId !== "cs2-cfg") {
+    if (document.languageId !== LANGUAGE_ID) {
       return;
     }
 
