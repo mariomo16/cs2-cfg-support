@@ -179,12 +179,33 @@ export function formatDocument(
 ): vscode.TextEdit[] {
   const edits: vscode.TextEdit[] = [];
 
-  for (let i = 0; i < document.lineCount; i++) {
+  let lastContentLine = document.lineCount - 1;
+  while (
+    lastContentLine >= 0 &&
+    document.lineAt(lastContentLine).isEmptyOrWhitespace
+  ) {
+    lastContentLine--;
+  }
+
+  for (let i = 0; i <= lastContentLine; i++) {
     const line = document.lineAt(i);
     const formatted = formatLine(line.text, options.tabSize);
 
     if (formatted !== line.text) {
       edits.push(vscode.TextEdit.replace(line.range, formatted));
+    }
+  }
+
+  // Exactly one final newline: everything after the last content line is replaced by a single EOL.
+  if (lastContentLine >= 0) {
+    const eol = document.eol === vscode.EndOfLine.CRLF ? "\r\n" : "\n";
+    const tailRange = new vscode.Range(
+      document.lineAt(lastContentLine).range.end,
+      document.lineAt(document.lineCount - 1).range.end,
+    );
+
+    if (document.getText(tailRange) !== eol) {
+      edits.push(vscode.TextEdit.replace(tailRange, eol));
     }
   }
 
