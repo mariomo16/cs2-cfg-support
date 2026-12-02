@@ -133,16 +133,8 @@ function validateDocument(document: vscode.TextDocument): vscode.Diagnostic[] {
       continue;
     }
 
-    const firstTokenMatch = line.match(/^([^\s]+)/);
-    if (!firstTokenMatch) {
-      continue;
-    }
-
-    const firstToken = firstTokenMatch[1];
-
-    if (!firstToken) {
-      continue;
-    }
+    const [firstToken] = line.split(/\s+/, 1);
+    if (!firstToken) continue;
 
     const normalizedToken = firstToken.toLowerCase();
 
