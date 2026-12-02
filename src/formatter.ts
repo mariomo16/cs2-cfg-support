@@ -56,8 +56,53 @@ function padToColumn(text: string, column: number): string {
     : text.padEnd(targetLength, " ");
 }
 
+function normalizeSemicolons(text: string): string {
+  let result = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text.charAt(i);
+
+    // Everything after an unquoted // is a comment and is left untouched.
+    if (!inQuotes && text.startsWith("//", i)) {
+      return result + text.slice(i);
+    }
+
+    if (char === '"') {
+      inQuotes = !inQuotes;
+      result += char;
+      continue;
+    }
+
+    if (char === ";") {
+      result = result.trimEnd() + ";";
+
+      let j = i + 1;
+      while (j < text.length && /\s/.test(text.charAt(j))) {
+        j++;
+      }
+
+      const next = text.charAt(j);
+      const isClosingQuote = inQuotes && next === '"';
+
+      if (next && next !== ";" && !isClosingQuote) {
+        result += " ";
+      }
+
+      i = j - 1;
+      continue;
+    }
+
+    result += char;
+  }
+
+  return result;
+}
+
 function formatLine(rawLine: string, tabSize: number): string {
-  const line = rawLine.replace(/\t/g, " ".repeat(tabSize)).trimEnd();
+  const line = normalizeSemicolons(
+    rawLine.replace(/\t/g, " ".repeat(tabSize)),
+  ).trimEnd();
   const trimmed = line.trim();
 
   if (!trimmed || trimmed.startsWith("//")) {
