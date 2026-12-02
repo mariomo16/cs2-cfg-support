@@ -75,18 +75,25 @@ function normalizeSemicolons(text: string): string {
     }
 
     if (char === ";") {
-      result = result.trimEnd() + ";";
-
+      // Skip whitespace and any further semicolons (empty commands).
       let j = i + 1;
-      while (j < text.length && /\s/.test(text.charAt(j))) {
+      while (j < text.length && /[\s;]/.test(text.charAt(j))) {
         j++;
       }
 
       const next = text.charAt(j);
+      const isEnd = j >= text.length;
       const isClosingQuote = inQuotes && next === '"';
+      const isComment = !inQuotes && text.startsWith("//", j);
 
-      if (next && next !== ";" && !isClosingQuote) {
+      result = result.trimEnd();
+
+      if (isEnd || isClosingQuote) {
+        // Trailing semicolon: it does nothing, so it is dropped.
+      } else if (isComment) {
         result += " ";
+      } else {
+        result += "; ";
       }
 
       i = j - 1;
